@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JORDAN'S CONVERTER | ELITE EDITION</title>
+    <style>
+        body { background: #050505; color: #00ffff; font-family: 'Segoe UI', sans-serif; text-align: center; padding: 50px; }
+        .converter-card { background: #111; border: 2px solid #ff0055; border-radius: 15px; padding: 30px; display: inline-block; box-shadow: 0 0 20px #ff0055; }
+        h1 { text-shadow: 0 0 10px #ff0055; letter-spacing: 3px; }
+        input[type="file"] { margin: 20px 0; color: #00ff00; }
+        select, button { background: #000; color: #00ff00; border: 1px solid #00ff00; padding: 10px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #00ff00; color: #000; box-shadow: 0 0 15px #00ff00; }
+        #preview { margin-top: 20px; max-width: 300px; display: none; border: 1px solid #fff; }
+        #downloadBtn { display: none; margin-top: 20px; border-color: #ff0055; color: #ff0055; }
+        #downloadBtn:hover { background: #ff0055; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="converter-card">
+        <h1>JORDAN'S CONVERTER</h1>
+        <p>Convert any image to icon.png or GIF</p>
+        
+        <input type="file" id="imageInput" accept="image/*"><br>
+        
+        <select id="formatSelect">
+            <option value="image/png">PNG (icon.png)</option>
+            <option value="image/gif">GIF</option>
+            <option value="image/jpeg">JPG</option>
+            <option value="image/webp">WebP</option>
+        </select>
+        
+        <button onclick="convertImage()">CONVERT</button>
+
+        <br>
+        <img id="preview" alt="Preview">
+        <br>
+        <a id="downloadBtn">DOWNLOAD FILE</a>
+    </div>
+
+    <script>
+        function convertImage() {
+            const input = document.getElementById('imageInput');
+            const format = document.getElementById('formatSelect').value;
+            const preview = document.getElementById('preview');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            if (!input.files[0]) return alert("Select a file first!");
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+
+                    // Convert to selected format
+                    const dataUrl = canvas.toDataURL(format);
+                    
+                    // Show Preview
+                    preview.src = dataUrl;
+                    preview.style.display = "inline-block";
+
+                    // Prepare Download
+                    const extension = format.split('/')[1];
+                    downloadBtn.href = dataUrl;
+                    downloadBtn.download = `icon.${extension}`;
+                    downloadBtn.style.display = "inline-block";
+                    downloadBtn.innerText = `DOWNLOAD icon.${extension}`;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    </script>
+</body>
+</html>
